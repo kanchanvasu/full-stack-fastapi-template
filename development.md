@@ -1,5 +1,44 @@
 # FastAPI Project - Development
 
+## Environment Variables Setup
+
+Before starting the stack for the first time, you need to create your local `.env` file from the provided example:
+
+```bash
+cp .env.example .env
+```
+
+Then edit `.env` to set any values appropriate for your local environment. The file is already configured with safe defaults for local development, but you should review and update the following variables:
+
+| Variable | Default | Description |
+|---|---|---|
+| `DOMAIN` | `localhost` | The domain used by Traefik for routing and (in production) TLS certificates. Change to `localhost.tiangolo.com` to test subdomain-based routing locally. |
+| `FRONTEND_HOST` | `http://localhost:5173` | URL of the frontend, used by the backend when generating links in emails. Update to your staging/production URL when deploying. |
+| `ENVIRONMENT` | `local` | Runtime environment tag. Accepted values: `local`, `staging`, `production`. |
+| `PROJECT_NAME` | `"Full Stack FastAPI Project"` | Human-readable project name shown in the API docs and emails. |
+| `STACK_NAME` | `full-stack-fastapi-project` | Docker Compose project name / stack identifier. Use lowercase letters and hyphens. |
+| `BACKEND_CORS_ORIGINS` | `http://localhost,...` | Comma-separated list of allowed CORS origins for the backend API. |
+| `SECRET_KEY` | `changethis` | **Change before first use.** Used to sign JWTs and other secrets. Generate a strong random value with `openssl rand -hex 32`. |
+| `FIRST_SUPERUSER` | `admin@example.com` | Email address for the initial admin account created on first startup. |
+| `FIRST_SUPERUSER_PASSWORD` | `changethis` | **Change before first use.** Password for the initial admin account. |
+| `SMTP_HOST` | *(empty)* | SMTP server hostname for outgoing emails. Leave empty to use Mailcatcher in local development. |
+| `SMTP_USER` | *(empty)* | SMTP authentication username. |
+| `SMTP_PASSWORD` | *(empty)* | SMTP authentication password. |
+| `EMAILS_FROM_EMAIL` | `info@example.com` | The "From" address used when the backend sends emails. |
+| `SMTP_TLS` | `True` | Enable STARTTLS for SMTP connections. |
+| `SMTP_SSL` | `False` | Enable implicit SSL/TLS for SMTP connections (port 465). |
+| `SMTP_PORT` | `587` | SMTP server port. |
+| `POSTGRES_SERVER` | `localhost` | Hostname of the PostgreSQL server. When using Docker Compose this is the service name (`db`). |
+| `POSTGRES_PORT` | `5432` | PostgreSQL port. |
+| `POSTGRES_DB` | `app` | Name of the database to use. |
+| `POSTGRES_USER` | `postgres` | PostgreSQL username. |
+| `POSTGRES_PASSWORD` | `changethis` | **Change before first use.** PostgreSQL password. |
+| `SENTRY_DSN` | *(empty)* | Sentry Data Source Name for error tracking. Leave empty to disable Sentry. |
+| `DOCKER_IMAGE_BACKEND` | `backend` | Docker image name for the backend service (used when pushing/pulling from a registry). |
+| `DOCKER_IMAGE_FRONTEND` | `frontend` | Docker image name for the frontend service (used when pushing/pulling from a registry). |
+
+> **Security note**: `.env` contains secrets — never commit it to version control. `.env.example` is the safe, committed template that contains no real credentials.
+
 ## Docker Compose
 
 * Start the local stack with Docker Compose:
@@ -125,7 +164,7 @@ docker compose watch
 
 ## The .env file
 
-The `.env` file is the one that contains all your configurations, generated keys and passwords, etc.
+The `.env` file is the one that contains all your configurations, generated keys and passwords, etc. It is created from `.env.example` as described in the [Environment Variables Setup](#environment-variables-setup) section above.
 
 Depending on your workflow, you could want to exclude it from Git, for example if your project is public. In that case, you would have to make sure to set up a way for your CI tools to obtain it while building or deploying your project.
 
