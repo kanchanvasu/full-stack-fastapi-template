@@ -355,6 +355,66 @@ def test_register_user_already_exists_error(client: TestClient) -> None:
     assert r.json()["detail"] == "The user with this email already exists in the system"
 
 
+def test_register_user_invalid_email(client: TestClient) -> None:
+    """Registration is rejected when the email address is not a valid format."""
+    data = {"email": "not-an-email", "password": random_lower_string()}
+    r = client.post(f"{settings.API_V1_STR}/users/signup", json=data)
+    assert r.status_code == 422
+
+
+def test_register_user_password_too_short(client: TestClient) -> None:
+    """Registration is rejected when the password is shorter than 8 characters."""
+    data = {"email": random_email(), "password": "short"}
+    r = client.post(f"{settings.API_V1_STR}/users/signup", json=data)
+    assert r.status_code == 422
+
+
+def test_register_user_password_too_long(client: TestClient) -> None:
+    """Registration is rejected when the password exceeds 128 characters."""
+    data = {"email": random_email(), "password": "a" * 129}
+    r = client.post(f"{settings.API_V1_STR}/users/signup", json=data)
+    assert r.status_code == 422
+
+
+def test_create_user_invalid_email(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    """Admin user creation is rejected when the email address is not a valid format."""
+    data = {"email": "not-an-email", "password": random_lower_string()}
+    r = client.post(
+        f"{settings.API_V1_STR}/users/",
+        headers=superuser_token_headers,
+        json=data,
+    )
+    assert r.status_code == 422
+
+
+def test_create_user_password_too_short(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    """Admin user creation is rejected when the password is shorter than 8 characters."""
+    data = {"email": random_email(), "password": "short"}
+    r = client.post(
+        f"{settings.API_V1_STR}/users/",
+        headers=superuser_token_headers,
+        json=data,
+    )
+    assert r.status_code == 422
+
+
+def test_create_user_password_too_long(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    """Admin user creation is rejected when the password exceeds 128 characters."""
+    data = {"email": random_email(), "password": "a" * 129}
+    r = client.post(
+        f"{settings.API_V1_STR}/users/",
+        headers=superuser_token_headers,
+        json=data,
+    )
+    assert r.status_code == 422
+
+
 def test_update_user(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
